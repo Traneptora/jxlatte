@@ -201,6 +201,7 @@ public class JXLCodestreamDecoder {
     private ImageBuffer[][] reference = new ImageBuffer[4][];
     private ImageBuffer[][] lfBuffer = new ImageBuffer[5][];
     private ImageBuffer[] canvas;
+    private PrintWriter defaultErrorStream;
 
     public JXLCodestreamDecoder(PushbackInputStream in, JXLOptions options, Demuxer demuxer) {
         this.in = in;
@@ -540,43 +541,61 @@ public class JXLCodestreamDecoder {
         return bitreader != null && bitreader.atEnd();
     }
 
-    public JXLImage decode() throws IOException {
-        return decode(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
+    private PrintWriter getDefaultErrorStream() {
+        if (defaultErrorStream == null)
+            defaultErrorStream = new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8));
+        return defaultErrorStream;
     }
 
-    public JXLImage decode(PrintWriter err) throws IOException {
+    public ImageHeader decodeHeader() throws IOException {
+        return decodeHeader(getDefaultErrorStream());
+    }
+
+    public JXLImage decode() throws IOException {
+        return decode(getDefaultErrorStream());
+    }
+
+    public ImageHeader decodeHeader(PrintWriter err) throws IOException {
+        if (imageHeader != null)
+            return imageHeader;
         if (atEnd())
             return null;
         Loggers loggers = new Loggers(options, err);
         bitreader.showBits(16); // force the level to be populated
         int level = demuxer.getLevel();
-        Dimension size;
-        if (this.imageHeader == null) {
-            this.imageHeader = ImageHeader.read(loggers, bitreader, level);
-            loggers.log(Loggers.LOG_INFO, "Image: %s", options.input != null ? options.input : "<stdin>");
-            loggers.log(Loggers.LOG_INFO, "    Level: %d", level);
-            size = imageHeader.getSize();
-            loggers.log(Loggers.LOG_INFO, "    Size: %dx%d", size.width, size.height);
-            boolean gray = imageHeader.getColorChannelCount() < 3;
-            boolean alpha = imageHeader.hasAlpha();
-            loggers.log(Loggers.LOG_INFO, "    Pixel Format: %s",
-                gray ? (alpha ? "Gray + Alpha" : "Grayscale") : (alpha ? "RGBA" : "RGB"));
-            loggers.log(Loggers.LOG_INFO, "    Bit Depth: %d", imageHeader.getBitDepthHeader().bitsPerSample);
-            loggers.log(Loggers.LOG_VERBOSE, "    Extra Channels: %d", imageHeader.getExtraChannelCount());
-            loggers.log(Loggers.LOG_VERBOSE, "    XYB Encoded: %b", imageHeader.isXYBEncoded());
-            ColorEncodingBundle ce = imageHeader.getColorEncoding();
-            if (!gray) {
-                loggers.log(Loggers.LOG_VERBOSE, "    Primaries: %s",
-                    ColorFlags.primariesToString(ce.primaries));
-            }
-            loggers.log(Loggers.LOG_VERBOSE, "    White Point: %s", ColorFlags.whitePointToString(ce.whitePoint));
-            loggers.log(Loggers.LOG_VERBOSE, "    Transfer Function: %s", ColorFlags.transferToString(ce.tf));
-            if (imageHeader.getAnimationHeader() != null)
-                loggers.log(Loggers.LOG_INFO, "    Animated: true");
-            canvas = new ImageBuffer[imageHeader.getColorChannelCount() + imageHeader.getExtraChannelCount()];
-        } else {
-            size = imageHeader.getSize();
+        imageHeader = ImageHeader.read(loggers, bitreader, level);
+        loggers.log(Loggers.LOG_INFO, "Image: %s", options.input != null ? options.input : "<stdin>");
+        loggers.log(Loggers.LOG_INFO, "    Level: %d", level);
+        Dimension size = imageHeader.getSize();
+        loggers.log(Loggers.LOG_INFO, "    Size: %dx%d", size.width, size.height);
+        boolean gray = imageHeader.getColorChannelCount() < 3;
+        boolean alpha = imageHeader.hasAlpha();
+        loggers.log(Loggers.LOG_INFO, "    Pixel Format: %s",
+            gray ? (alpha ? "Gray + Alpha" : "Grayscale") : (alpha ? "RGBA" : "RGB"));
+        loggers.log(Loggers.LOG_INFO, "    Bit Depth: %d", imageHeader.getBitDepthHeader().bitsPerSample);
+        loggers.log(Loggers.LOG_VERBOSE, "    Extra Channels: %d", imageHeader.getExtraChannelCount());
+        loggers.log(Loggers.LOG_VERBOSE, "    XYB Encoded: %b", imageHeader.isXYBEncoded());
+        ColorEncodingBundle ce = imageHeader.getColorEncoding();
+        if (!gray) {
+            loggers.log(Loggers.LOG_VERBOSE, "    Primaries: %s",
+                ColorFlags.primariesToString(ce.primaries));
         }
+        loggers.log(Loggers.LOG_VERBOSE, "    White Point: %s", ColorFlags.whitePointToString(ce.whitePoint));
+        loggers.log(Loggers.LOG_VERBOSE, "    Transfer Function: %s", ColorFlags.transferToString(ce.tf));
+        if (imageHeader.getAnimationHeader() != null)
+            loggers.log(Loggers.LOG_INFO, "    Animated: true");
+        canvas = new ImageBuffer[imageHeader.getColorChannelCount() + imageHeader.getExtraChannelCount()];
+
+        return imageHeader;
+    }
+
+    public JXLImage decode(PrintWriter err) throws IOException {
+        if (atEnd())
+            return null;
+        if (this.imageHeader == null)
+            decodeHeader(err);
+        Dimension size = imageHeader.getSize();
+        Loggers loggers = new Loggers(options, err);
 
         if (imageHeader.getPreviewSize() != null && !skippedPreview) {
             JXLOptions previewOptions = new JXLOptions(options);

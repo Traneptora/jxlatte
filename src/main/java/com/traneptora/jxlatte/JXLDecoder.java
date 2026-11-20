@@ -7,12 +7,14 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 
+import com.traneptora.jxlatte.bundle.ImageHeader;
 import com.traneptora.jxlatte.io.Demuxer;
 import com.traneptora.jxlatte.io.PushbackInputStream;
 
 public class JXLDecoder implements Closeable {
     private Demuxer demuxer;
     private JXLCodestreamDecoder decoder;
+    private boolean shouldReset = true;
 
     public JXLDecoder(String filename) throws FileNotFoundException {
         this(filename, new JXLOptions());
@@ -32,8 +34,17 @@ public class JXLDecoder implements Closeable {
     }
 
     public JXLImage decode() throws IOException {
-        demuxer.reset();
+        if (shouldReset)
+            demuxer.reset();
+        shouldReset = true;
         return decoder.decode();
+    }
+
+    public ImageHeader decodeHeader() throws IOException {
+        if (shouldReset)
+            demuxer.reset();
+        shouldReset = false;
+        return decoder.decodeHeader();
     }
 
     public boolean atEnd() throws IOException {

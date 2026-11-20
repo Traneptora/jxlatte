@@ -251,7 +251,7 @@ public class Frame {
                                 total += weights[iy][ix] * sample;
                             }
                         }
-                        newBuffer[y*k + ky][x*k + kx] = total < min ? min : total > max ? max : total;
+                        newBuffer[y*k + ky][x*k + kx] = MathHelper.clampAsc(total, min, max);
                     }
                 }
             }
@@ -317,10 +317,8 @@ public class Frame {
         int numPasses = passes.length;
         PassGroup[][] passGroups = new PassGroup[numPasses][numGroups];
 
-        for (int pass0 = 0; pass0 < numPasses; pass0++) {
-            final int pass = pass0;
-            for (int group0 = 0; group0 < numGroups; group0++) {
-                final int group = group0;
+        for (int pass = 0; pass < numPasses; pass++) {
+            for (int group = 0; group < numGroups; group++) {
                 Bitreader reader = getBitreader(2 + numLFGroups + pass * numGroups + group);
                 ModularChannel[] replaced = Stream.of(passes[pass].replacedChannels).filter(Objects::nonNull)
                     .map(ModularChannel::copyOf).toArray(ModularChannel[]::new);
