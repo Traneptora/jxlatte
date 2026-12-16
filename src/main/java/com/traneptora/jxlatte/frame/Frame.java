@@ -466,7 +466,7 @@ public class Frame {
                     signShiftR = MathHelper.clamp(bitDepth.bitsPerSample - 1, 0, 31);
                 }
                 for (int y = 0; y < bounds.size.height; y++) {
-                    for (int x = 0; x < bounds.size.height; x++) {
+                    for (int x = 0; x < bounds.size.width; x++) {
                         int bits = modularBuffer[cIn][y][x];
                         if (bitDepth.bitsPerSample != 32 || bitDepth.expBits != 8) {
                             bits &= mask;
