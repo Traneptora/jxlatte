@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import com.traneptora.jxlatte.color.ColorEncodingBundle;
 import com.traneptora.jxlatte.color.ColorFlags;
@@ -689,5 +690,56 @@ public class ImageHeader {
         }
 
         return decodedICC;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + Arrays.hashCode(extraChannelInfo);
+        result = prime * result + Arrays.hashCode(up2weights);
+        result = prime * result + Arrays.hashCode(up4weights);
+        result = prime * result + Arrays.hashCode(up8weights);
+        result = prime * result + Arrays.deepHashCode(upWeights);
+        result = prime * result + Arrays.hashCode(alphaIndices);
+        result = prime * result + Arrays.hashCode(encodedICC);
+        result = prime * result + Arrays.hashCode(decodedICC);
+        result = prime * result + Objects.hash(encodedSize, orientedSize, level, orientation, intrinsicSize,
+                previewSize, animationHeader, bitDepth, modular16bitBuffers, xybEncoded, colorEncoding, toneMapping,
+                extensions, opsinInverseMatrix);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        ImageHeader other = (ImageHeader) obj;
+        return Objects.equals(encodedSize, other.encodedSize) && Objects.equals(orientedSize, other.orientedSize)
+                && level == other.level && orientation == other.orientation
+                && Objects.equals(intrinsicSize, other.intrinsicSize) && Objects.equals(previewSize, other.previewSize)
+                && Objects.equals(animationHeader, other.animationHeader) && Objects.equals(bitDepth, other.bitDepth)
+                && modular16bitBuffers == other.modular16bitBuffers
+                && Arrays.equals(extraChannelInfo, other.extraChannelInfo) && xybEncoded == other.xybEncoded
+                && Objects.equals(colorEncoding, other.colorEncoding) && Objects.equals(toneMapping, other.toneMapping)
+                && Objects.equals(extensions, other.extensions)
+                && Objects.equals(opsinInverseMatrix, other.opsinInverseMatrix)
+                && Arrays.equals(up2weights, other.up2weights) && Arrays.equals(up4weights, other.up4weights)
+                && Arrays.equals(up8weights, other.up8weights) && Arrays.deepEquals(upWeights, other.upWeights)
+                && Arrays.equals(alphaIndices, other.alphaIndices) && Arrays.equals(encodedICC, other.encodedICC)
+                && Arrays.equals(decodedICC, other.decodedICC);
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "ImageHeader [encodedSize=%s, orientedSize=%s, level=%s, orientation=%s, intrinsicSize=%s, previewSize=%s, animationHeader=%s, bitDepth=%s, modular16bitBuffers=%s, extraChannelInfo=%s, xybEncoded=%s, colorEncoding=%s, toneMapping=%s, extensions=%s, opsinInverseMatrix=%s, alphaIndices=%s]",
+                encodedSize, orientedSize, level, orientation, intrinsicSize, previewSize, animationHeader, bitDepth,
+                modular16bitBuffers, Arrays.toString(extraChannelInfo), xybEncoded, colorEncoding, toneMapping,
+                extensions, opsinInverseMatrix, Arrays.toString(alphaIndices));
     }
 }

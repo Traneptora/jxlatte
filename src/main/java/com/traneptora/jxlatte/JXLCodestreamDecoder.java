@@ -564,6 +564,7 @@ public class JXLCodestreamDecoder {
         bitreader.showBits(16); // force the level to be populated
         int level = demuxer.getLevel();
         imageHeader = ImageHeader.read(loggers, bitreader, level);
+        loggers.log(Loggers.LOG_TRACE, "%s", imageHeader);
         loggers.log(Loggers.LOG_INFO, "Image: %s", options.input != null ? options.input : "<stdin>");
         loggers.log(Loggers.LOG_INFO, "    Level: %d", level);
         Dimension size = imageHeader.getSize();

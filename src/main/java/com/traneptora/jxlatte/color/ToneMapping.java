@@ -1,6 +1,7 @@
 package com.traneptora.jxlatte.color;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
@@ -40,5 +41,32 @@ public class ToneMapping {
             if (!relativeToMaxDisplay && linearBelow < 0f)
                 throw new InvalidBitstreamException("Linear Below must be nonnegative");
         }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(Float.valueOf(intensityTarget), Float.valueOf(minNits),
+                Boolean.valueOf(relativeToMaxDisplay), Float.valueOf(linearBelow));
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        ToneMapping other = (ToneMapping) obj;
+        return Float.floatToIntBits(intensityTarget) == Float.floatToIntBits(other.intensityTarget)
+                && Float.floatToIntBits(minNits) == Float.floatToIntBits(other.minNits)
+                && relativeToMaxDisplay == other.relativeToMaxDisplay
+                && Float.floatToIntBits(linearBelow) == Float.floatToIntBits(other.linearBelow);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("ToneMapping [intensityTarget=%s, minNits=%s, relativeToMaxDisplay=%s, linearBelow=%s]",
+                intensityTarget, minNits, relativeToMaxDisplay, linearBelow);
     }
 }
