@@ -367,6 +367,9 @@ public class ImageHeader {
         return bitDepth;
     }
 
+    /**
+     * Returns a bit depth header for the channel indexed by the image's channel index
+     */
     public BitDepthHeader getBitDepthHeader(int channel) {
         int color = getColorChannelCount();
         if (channel < color)
