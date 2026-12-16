@@ -66,6 +66,7 @@ public final class FunctionalHelper {
      * Joins all of the futures and preserves their order
      */
     @SafeVarargs
+    @SuppressWarnings("varargs")
     public static <T> T[] join(IntFunction<T[]> generator, CompletableFuture<? extends T>... futures) {
         return join(generator, Stream.of(futures).iterator());
     }
