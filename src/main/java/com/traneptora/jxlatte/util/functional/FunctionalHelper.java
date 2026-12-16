@@ -50,10 +50,10 @@ public final class FunctionalHelper {
     /**
      * Joins all of the futures and preserves their order
      */
-    public static <T> T[] join(IntFunction<T[]> generator, Iterator<? extends CompletableFuture<?>> futures) {
-        List<Object> results = new ArrayList<>();
+    public static <T> T[] join(IntFunction<T[]> generator, Iterator<? extends CompletableFuture<? extends T>> futures) {
+        List<T> results = new ArrayList<>();
         while (futures.hasNext()) {
-            CompletableFuture<?> future = futures.next();
+            CompletableFuture<? extends T> future = futures.next();
             results.add(join(future));
         }
         if (generator != null)
@@ -65,7 +65,8 @@ public final class FunctionalHelper {
     /**
      * Joins all of the futures and preserves their order
      */
-    public static <T> T[] join(IntFunction<T[]> generator, CompletableFuture<?>... futures) {
+    @SafeVarargs
+    public static <T> T[] join(IntFunction<T[]> generator, CompletableFuture<? extends T>... futures) {
         return join(generator, Stream.of(futures).iterator());
     }
 }

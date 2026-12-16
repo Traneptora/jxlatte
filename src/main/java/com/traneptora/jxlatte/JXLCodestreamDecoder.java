@@ -584,7 +584,7 @@ public class JXLCodestreamDecoder {
         loggers.log(Loggers.LOG_VERBOSE, "    Transfer Function: %s", ColorFlags.transferToString(ce.tf));
         if (imageHeader.getAnimationHeader() != null)
             loggers.log(Loggers.LOG_INFO, "    Animated: true");
-        canvas = new ImageBuffer[imageHeader.getColorChannelCount() + imageHeader.getExtraChannelCount()];
+        canvas = new ImageBuffer[imageHeader.getTotalChannelCount()];
 
         return imageHeader;
     }
