@@ -20,7 +20,7 @@ import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.MathHelper;
 
 public class ImageHeader {
-
+    /* little endian */
     public static final int CODESTREAM_HEADER = 0x0AFF;
 
     private static final float[] DEFAULT_UP2 = {
@@ -148,7 +148,7 @@ public class ImageHeader {
             case 7:
                 return height * 2;
             default:
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("invalid ratio");
         }
     }
 

@@ -541,7 +541,7 @@ public class JXLCodestreamDecoder {
         return bitreader != null && bitreader.atEnd();
     }
 
-    private PrintWriter getDefaultErrorStream() {
+    private synchronized PrintWriter getDefaultErrorStream() {
         if (defaultErrorStream == null)
             defaultErrorStream = new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8));
         return defaultErrorStream;
@@ -555,7 +555,7 @@ public class JXLCodestreamDecoder {
         return decode(getDefaultErrorStream());
     }
 
-    public ImageHeader decodeHeader(PrintWriter err) throws IOException {
+    public synchronized ImageHeader decodeHeader(PrintWriter err) throws IOException {
         if (imageHeader != null)
             return imageHeader;
         if (atEnd())

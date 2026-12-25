@@ -636,6 +636,7 @@ public class Frame {
                         s = inverseSigma[y >> 3][x >> 3];
                     else
                         s = invModularSigma;
+                    /* s != s means s is NaN */
                     if (s != s || s > (1f/0.3f)) {
                         for (int c = 0; c < outputBuffers.length; c++)
                             outputBuffers[c][y][x] = inputBuffers[c][y][x];
@@ -710,11 +711,12 @@ public class Frame {
     }
 
     private void invertSubsampling() {
+        int bps = globalMetadata.getBitDepthHeader().bitsPerSample;
         for (int c = 0; c < 3; c++) {
             int xShift = header.jpegUpsamplingX[c];
             while (xShift-- > 0) {
                 ImageBuffer oldBuffer = buffer[c];
-                oldBuffer.castToFloat(globalMetadata.getBitDepthHeader().bitsPerSample);
+                oldBuffer.castToFloat(bps);
                 float[][] oldChannel = oldBuffer.getFloatBuffer();
                 ImageBuffer newBuffer = new ImageBuffer(ImageBuffer.TYPE_FLOAT, oldBuffer.height, oldBuffer.width * 2);
                 float[][] newChannel = newBuffer.getFloatBuffer();
@@ -732,7 +734,7 @@ public class Frame {
             int yShift =  header.jpegUpsamplingY[c];
             while (yShift-- > 0) {
                 ImageBuffer oldBuffer = buffer[c];
-                oldBuffer.castToFloat(globalMetadata.getBitDepthHeader().bitsPerSample);
+                oldBuffer.castToFloat(bps);
                 float[][] oldChannel = oldBuffer.getFloatBuffer();
                 ImageBuffer newBuffer = new ImageBuffer(ImageBuffer.TYPE_FLOAT, oldBuffer.height * 2, oldBuffer.width);
                 float[][] newChannel = newBuffer.getFloatBuffer();
