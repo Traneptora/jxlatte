@@ -906,11 +906,16 @@ public class Frame {
      * Returns a bit depth header for the channel indexed by this frame's channel index
      */
     public BitDepthHeader getBitDepthHeader(int channel) {
-        if (channel < this.getColorChannelCount())
+        int color = this.getColorChannelCount();
+        if (channel < color)
             return globalMetadata.getBitDepthHeader();
-        return globalMetadata.getExtraChannelInfo(channel - globalMetadata.getColorChannelCount()).bitDepth;
+        return globalMetadata.getExtraChannelInfo(channel - color).bitDepth;
     }
 
+    /**
+     * Gets the color channel count for this frame. May be different from the global
+     * value if the image is grayscale and this frame is VarDCT or XYB-encoded.
+     */
     public int getColorChannelCount() {
         return globalMetadata.isXYBEncoded() || header.encoding == FrameFlags.VARDCT
             ? 3 : globalMetadata.getColorChannelCount();
